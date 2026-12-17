@@ -98,6 +98,21 @@ file1
 
 root@c8ab318c1dcb:/opt# cat file1 
 Hello this is file1
+-----------------------------------------------------------------------------
+17/12/2026
+
+    [root@localhost ~]# docker rm $(docker ps -a) --force
+48e519e4679b
+first-cont2
+dcbfa79599df
+6
+2e1b341f1f07
+
+
+--------------------
+
+Code => Dockerfile => Image => Container(Deployed)
+
 
 
 
