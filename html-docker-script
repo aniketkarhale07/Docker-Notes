@@ -1,0 +1,48 @@
+pipeline {
+    agent any
+
+    stages {
+        stage('Code') {
+            steps {
+                git branch: 'main', url: 'https://github.com/aniketkarhale07/html-project1.git'
+            }
+        }
+        
+        stage('Image') {
+            steps {
+            	sh "docker build -t docker-html:v$VERSION ."
+            }
+        }
+        
+        stage('Push') {
+            steps {
+            
+            withDockerRegistry(credentialsId: 'docker-id', url: '') {
+		sh '''
+			docker tag docker-html:v$VERSION aniketkarhale/docker-html:v$VERSION
+			docker push aniketkarhale/docker-html:v$VERSION
+		
+		'''
+		}
+
+            }
+        }
+        
+        stage('Deploy') {
+            steps {
+            
+            sh '''
+            
+            docker stop docker-html-cont || true
+            docker rm docker-html-cont || true
+            docker run -itd --name docker-html-cont -p 1001:80 aniketkarhale/docker-html:v$VERSION
+            
+            '''
+
+            }
+        }
+
+
+
+    }
+}
