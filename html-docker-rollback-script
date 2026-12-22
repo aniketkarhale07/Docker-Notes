@@ -1,0 +1,17 @@
+pipeline {
+    agent any
+
+    stages {
+        stage('Rollback') {
+            steps {
+                sh '''
+            
+            docker stop docker-html-cont || true
+            docker rm docker-html-cont || true
+            docker run -itd --name docker-html-cont -p 1001:80 aniketkarhale/docker-html:v$VERSION
+            
+            '''
+            }
+        }
+    }
+}
