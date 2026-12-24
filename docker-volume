@@ -1,0 +1,78 @@
+Docker Volume :
+
+A Docker volume is the preferred mechanism for persisting data generated and used by Docker containers. Because containers are ephemeral—meaning any files written inside a container's writable layer are lost when the container is deleted—volumes store data outside the container's lifecycle in a dedicated directory managed by Docker on the host machine (/var/lib/docker/volumes/ on Linux)
+
+----------
+Problem : 
+
+[root@localhost ~]# docker run -itd --name cont1 ubuntu:latest
+
+*** We create director container without local image , means docker pull that ubuntu image from dockerhub.
+
+[root@localhost ~]# docker exec -it cont1 /bin/bash
+root@0653f75f8816:/# ls
+bin   dev  home  lib64  mnt  proc  run   srv  tmp  var
+boot  etc  lib   media  opt  root  sbin  sys  usr
+root@0653f75f8816:/# mkdir mydata
+root@0653f75f8816:/# ls
+bin   dev  home  lib64  mnt     opt   root  sbin  sys  usr
+boot  etc  lib   media  mydata  proc  run   srv   tmp  var
+root@0653f75f8816:/# cd mydata/
+root@0653f75f8816:/mydata# ls
+root@0653f75f8816:/mydata# touch file1 file2 file3
+root@0653f75f8816:/mydata# ls
+file1  file2  file3
+root@0653f75f8816:/mydata# exit
+exit
+[root@localhost ~]# docker rm cont1 --force
+cont1
+
+NOTE : WHEN CONTAINER DELETE IT'S DATA WILL BE DELETE.
+
+[root@localhost ~]# docker run -itd --name cont1 ubuntu:latest
+86b16d3ba559441e33d764b7ce5dd5f80ace45122ee454d98b426bd9cca3c9a7
+[root@localhost ~]# docker exec -it cont1 /bin/bash
+root@86b16d3ba559:/# ls
+bin   dev  home  lib64  mnt  proc  run   srv  tmp  var
+boot  etc  lib   media  opt  root  sbin  sys  usr
+
+---------------------------
+Solutions : 
+
+
+[root@localhost ~]# docker volume ls
+DRIVER    VOLUME NAME
+[root@localhost ~]# docker volume create mydata
+mydata
+[root@localhost ~]# docker volume ls
+DRIVER    VOLUME NAME
+local     mydata
+[root@localhost ~]# docker ps -a
+CONTAINER ID   IMAGE     COMMAND   CREATED   STATUS    PORTS     NAMES
+[root@localhost ~]# docker run -itd --name cont1 -v mydata:/app/docker-data ubuntu:latest
+85a3b9b214c623157c41192cb12adb24b6448dabaa301479e881f5a7c2d24454
+[root@localhost ~]# docker run -itd --name cont2 -v mydata:/app/docker-data ubuntu:latest
+c7b9ddc430c585dd1721b9a9456d70c2c80969d76ec48013e704d766b996e6aa
+
+----------
+Test : 
+
+1. Go inside cont1 , create files inside /app/docker-data 
+2. Go inside cont2 , check cont1 files. - /app/docker-data
+
+3. delete both container. and check file at below
+
+# cd /var/lib/docker/volumes/mydata/_data
+
+-----------------
+
+
+NOTE : OUR VOLUME DATA STORE BELOW :
+
+# cd /var/lib/docker/volumes/mydata/_data
+
+
+
+
+
+
