@@ -1,0 +1,105 @@
+
+Database - Data save , S/w data
+
+2 Database 
+1. Sql		=> data table
+Example : mysql , sqlserver , msAccess
+
+
+2. Nosql	=> not in table ,
+JSON Data:
+student{ name:"Aarush", age: 10, city:"Vaijapur"}
+
+Ex - Mongodb, Mariadb, Dynamodb , PostgreSql , ...
+
+=====================
+
+1. Pull docker mongo:4.4 image
+
+# docker pull mongo:4.4
+
+-----------
+2. Create a Docker Volume
+
+A Docker volume will preserve your MongoDB data even if the container is deleted.
+bash
+
+# sudo docker volume create mongodb_data
+-----------
+3. Run MongoDB Container
+
+Run MongoDB with username and password authentication:
+bash
+
+# docker run -d \
+  --name mongodb \
+  -p 27017:27017 \
+  -v mongodb_data:/data/db \
+  -e MONGO_INITDB_ROOT_USERNAME=admin \
+  -e MONGO_INITDB_ROOT_PASSWORD=Admin@123 \
+  --restart unless-stopped \
+  mongo:4.4
+ 
+-----------  
+4.  Go inside mongodb server - 
+
+Connect to MongoDB
+
+Connect using MongoDB Shell inside the container:
+bash
+
+mongo - is shell valid for mongo:4.4
+
+# docker exec -it mongodb mongosh -u admin -p 'Admin@123' --authenticationDatabase admin
+
+mongosh - is shell  
+# docker exec -it mongodb mongosh -u admin -p 'Admin@123' --authenticationDatabase admin
+
+-----------  
+
+5. We entered into mongodb server - docker exec
+
+> show dbs
+admin   0.000GB
+config  0.000GB
+local   0.000GB
+
+> use college
+switched to db college
+
+> db.students.insertOne({name:'Aarush',age:'17',course:'Science'})
+{
+	"acknowledged" : true,
+	"insertedId" : ObjectId("6b2e4e7a8b8cadcba32280d0")
+}
+
+> show dbs
+admin    0.000GB
+college  0.000GB
+config   0.000GB
+local    0.000GB
+
+> use college
+switched to db college
+
+> show collections
+students
+
+> db.students.find()
+{ "_id" : ObjectId("6b2e4e7a8b8cadcba32280d0"), "name" : "Aarush", "age" : "17", "course" : "Science" }
+
+
+
+
+Chatgpt : mongodb CRUD commands with example, 
+
+Databse - Rack		College, Students
+Collections - Files     - teachers,students, non-teachers,furniture, books
+
+
+
+
+
+
+
+  
