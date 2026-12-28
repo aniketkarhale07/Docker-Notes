@@ -1,0 +1,395 @@
+
+CRUD- Create-insert , Read - Find , Update , Delete.
+
+CREATE/ INSERT
+
+	db.students.insertOne({name:"Sanket",age:21, course:"BCS"})
+	
+	db.students.insertMany(
+	[
+		{name:"Sanket",age:21, course:"BCS"},
+		{name:"Abhay",age:302, course:"BA"},
+		{name:"Rohit",age:203, course:"Bcom"},
+		{name:"Aditya",age:230, course:"Science"},
+	]
+
+	)
+------------------------
+READ / FIND 
+
+	db.students.find()		=> all recoreds
+	db.students.find({course:"Science"})		=> Only science students.
+	
+------------------------
+	
+UPDATE : 
+	Update/Modify only first record in the documents based on condition.
+	
+	db.students.updateOne({course: "Bcom"}, { $set: {course:"Commerce"} })
+	
+	Not only first , All Recoreds.
+	
+	db.students.updateMany({course: "Bcom"}, { $set: {course:"Commerce"} })
+			
+------------------------
+DELETE : 
+
+	Delete FIRST record from document.
+	
+	db.students.deleteOne({course:"Commerce"})	
+	
+	Delete ALl recoreds from document.
+	
+	db.students.deleteMany({course:"Commerce"})	
+	
+-----------------------------
+	
+	
+	
+	
+
+
+    Mi mongodb container tayar kele, 
+    container name - mongodb
+    database name - college.
+    db.students.find()
+    { "_id" : ObjectId("6b2e4e7a8b8cadcba32280d0"), "name" : "Aarush", "age" : "17", "course" : "Science" }
+    { "_id" : ObjectId("6b323d3ff9c62069f72c2552"), "name" : "Ujjwal", "age" : 20, "course" : "BE" }
+    { "_id" : ObjectId("6b323e25f9c62069f72c2554"), "name" : "Sanket", "age" : 21, "course" : "BCS" }
+    { "_id" : ObjectId("6b323e25f9c62069f72c2555"), "name" : "Abhay", "age" : 302, "course" : "BA" }
+    { "_id" : ObjectId("6b323e25f9c62069f72c2557"), "name" : "Aditya", "age" : 230, "course" : "Science" }
+    ---
+    mala node js backend pahije, 
+    1. Mala code de (index.js) , commands, 
+    2. data ha database madhun aala pahije. and node js madhe show pahije,
+
+    नक्की! आपण तुझ्या आधीच तयार केलेल्या MongoDB Docker Container (mongodb) मधील college database मधून students collection चा डेटा Node.js Backend द्वारे fetch करून दाखवू.
+
+    आपण Node.js + Express + MongoDB वापरणार आहोत.
+    1. Project तयार कर
+
+    Terminal मध्ये खालील commands run कर:
+    bash
+
+    mkdir college-backend
+    cd college-backend
+
+    npm init -y
+
+    npm install express mongodb
+
+    Project structure:
+    text
+
+    college-backend/
+    │
+    ├── index.js
+    ├── package.json
+    └── node_modules/
+
+    2. MongoDB connection तपास
+
+    तुझा MongoDB Docker container चालू असणे आवश्यक आहे.
+    bash
+
+    docker ps
+
+    MongoDB container चा port तपास:
+    bash
+
+    docker port mongodb
+
+    जर MongoDB port 27017 वर exposed असेल, तर connection URL:
+    text
+
+    mongodb://localhost:27017
+
+    3. index.js Code
+
+    खालील पूर्ण code index.js मध्ये टाक.
+    javascript
+
+
+    const express = require("express");
+    const { MongoClient } = require("mongodb");
+
+    const app = express();
+    const PORT = 3000;
+
+    // MongoDB Connection
+    const url = "mongodb://localhost:27017";
+
+    const client = new MongoClient(url);
+
+    async function connectDB() {
+        try {
+            await client.connect();
+
+            console.log("MongoDB Connected Successfully!");
+
+            // Database
+            const db = client.db("college");
+
+            // Collection
+            const students = db.collection("students");
+
+            // API
+            app.get("/", (req, res) => {
+                res.send("College Backend is Running!");
+            });
+
+            // Get All Students
+            app.get("/students", async (req, res) => {
+                try {
+                    const data = await students.find({}).toArray();
+
+                    res.json(data);
+
+                } catch (error) {
+                    res.status(500).json({
+                        message: "Error fetching students",
+                        error: error.message
+                    });
+                }
+            });
+
+            // Start Server
+            app.listen(PORT, () => {
+                console.log(`Server running at http://localhost:${PORT}`);
+            });
+
+        } catch (error) {
+            console.log("MongoDB Connection Failed:", error);
+        }
+    }
+
+    connectDB();
+
+    4. Backend Start कर
+
+    Terminal मध्ये:
+    bash
+
+    node index.js
+
+    Output:
+    text
+
+    MongoDB Connected Successfully!
+    Server running at http://localhost:3000
+
+    5. Browser मध्ये Data Show कर
+
+    आता Browser Open कर.
+
+    API 1: Backend Check
+    http://localhost:3000/
+
+    Output:
+    text
+
+    College Backend is Running!
+
+    API 2: Students Data
+    http://localhost:3000/students
+
+    Output (तुझ्या MongoDB मधून येणारा actual data):
+    json
+
+    [
+      {
+        "_id": "6b2e4e7a8b8cadcba32280d0",
+        "name": "Aarush",
+        "age": "17",
+        "course": "Science"
+      },
+      {
+        "_id": "6b323d3ff9c62069f72c2552",
+        "name": "Ujjwal",
+        "age": 20,
+        "course": "BE"
+      },
+      {
+        "_id": "6b323e25f9c62069f72c2554",
+        "name": "Sanket",
+        "age": 21,
+        "course": "BCS"
+      },
+      {
+        "_id": "6b323e25f9c62069f72c2555",
+        "name": "Abhay",
+        "age": 302,
+        "course": "BA"
+      },
+      {
+        "_id": "6b323e25f9c62069f72c2557",
+        "name": "Aditya",
+        "age": 230,
+        "course": "Science"
+      }
+    ]
+
+    Successfully connected architecture
+    6. हे कसे काम करते?
+
+    MongoDB Docker Container
+
+    Database: college → Collection: students
+
+    Node.js + Express Backend
+
+    MongoDB Driver → find() → toArray()
+
+    Browser
+
+    http://localhost:3000/students
+    JSON Data Display
+
+    महत्त्वाचे: इथे आपण MongoDB मधूनच data fetch करत आहोत. Node.js मध्ये students चा data manually लिहिलेला नाही.
+
+    एक गोष्ट लक्षात ठेव: तुझ्या database मध्ये Aarush चे age "17" हे String आहे, तर बाकीचे age Number आहेत. तसेच Abhay आणि Aditya यांचे age 302 आणि 230 आहेत. ते database मधीलच values आहेत.
+
+    पुढचा टप्पा: तुला याच backend मध्ये POST, PUT आणि DELETE API सुद्धा बनवून द्यायचे आहेत का? म्हणजे Node.js मधून MongoDB मध्ये Student Add, Update आणि Delete करता येईल.
+
+    docker run -d   --name mongodb   -p 27017:27017   -v mongodb_data:/data/db   -e MONGO_INITDB_ROOT_USERNAME=admin   -e MONGO_INITDB_ROOT_PASSWORD=Admin@123   --restart unless-stopped   mongo:4.4
+
+
+    mi ya paddhtine , container create kela aahe.
+
+    छान! तू MongoDB container मध्ये Username आणि Password Authentication enable केले आहे. त्यामुळे आधी दिलेल्या Node.js code मध्ये MongoDB connection URL बदलावा लागेल.
+
+    तुझ्या Docker configuration नुसार:
+
+        Container name: mongodb
+
+        MongoDB port: 27017
+
+        Username: admin
+
+        Password: Admin@123
+
+        Database: college
+
+        Collection: students
+    1. MongoDB Connection URL
+
+    तुझ्या index.js मध्ये हा URL वापर:
+    javascript
+
+    const url = "mongodb://admin:Admin%40123@localhost:27017/college?authSource=admin";
+
+    @ हे password मधील special character असल्यामुळे URL मध्ये %40 वापरले आहे.
+    2. Complete index.js
+    javascript
+
+
+    const express = require("express");
+    const { MongoClient } = require("mongodb");
+
+    const app = express();
+
+    const PORT = 3000;
+
+    // MongoDB Connection
+    const url = "mongodb://admin:Admin%40123@localhost:27017/college?authSource=admin";
+
+    const client = new MongoClient(url);
+
+    async function connectDB() {
+        try {
+            await client.connect();
+
+            console.log("MongoDB Connected Successfully!");
+
+            const db = client.db("college");
+
+            const students = db.collection("students");
+
+            // Home API
+            app.get("/", (req, res) => {
+                res.send("College Backend Running Successfully!");
+            });
+
+            // Get All Students
+            app.get("/students", async (req, res) => {
+                try {
+                    const data = await students.find({}).toArray();
+
+                    res.status(200).json({
+                        success: true,
+                        totalStudents: data.length,
+                        students: data
+                    });
+
+                } catch (error) {
+                    res.status(500).json({
+                        success: false,
+                        message: error.message
+                    });
+                }
+            });
+
+            app.listen(PORT, () => {
+                console.log(`Server running on http://localhost:${PORT}`);
+            });
+
+        } catch (error) {
+            console.log("MongoDB Connection Error:", error);
+        }
+    }
+
+    connectDB();
+
+    3. Commands
+    bash
+
+    mkdir college-backend
+
+    cd college-backend
+
+    npm init -y
+
+    npm install express mongodb
+
+    node index.js
+
+    4. Expected Output
+    text
+
+    MongoDB Connected Successfully!
+    Server running on http://localhost:3000
+
+    5. Browser मध्ये Check कर
+    http://localhost:3000/students
+
+    तुला MongoDB मधील सर्व students JSON format मध्ये दिसतील.
+    6. MongoDB Authentication Verify करायचे असल्यास
+    bash
+
+    docker exec -it mongodb mongosh \
+    -u admin -p 'Admin@123' \
+    --authenticationDatabase admin
+
+    त्यानंतर:
+    javascript
+
+    use college
+
+    db.students.find()
+
+    Important
+
+    तुझा MongoDB container आणि Node.js backend दोन्ही एकाच machine वर चालत असतील, तर localhost:27017 वापरणे योग्य आहे.
+
+    टीप: हा password उदाहरणासाठी code मध्ये दिला आहे. प्रत्यक्ष project मध्ये .env file वापरून credentials सुरक्षित ठेव.
+
+    आता तुझा Node.js backend Docker मधील authenticated MongoDB शी connect होऊ शकतो.
+
+ChatGPT is AI and can make mistakes.
+Chat with ChatGPT
+	
+	
+	
+
+
+
