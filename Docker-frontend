@@ -1,0 +1,14 @@
+[root@localhost college-frontend]# npm run dev
+
+> college-frontend@0.0.0 dev
+> vite
+
+file:///root/full-stack/college-frontend/node_modules/rolldown/dist/shared/style-text-D6_ENg0D.mjs:1
+import { styleText as styleText$1 } from "node:util";
+         ^^^^^^^^^
+SyntaxError: The requested module 'node:util' does not provide an export named 'styleText'
+    at ModuleJob._instantiate (node:internal/modules/esm/module_job:123:21)
+    at async ModuleJob.run (node:internal/modules/esm/module_job:191:5)
+    at async ModuleLoader.import (node:internal/modules/esm/loader:337:24)
+
+Node.js v18.20.8
